@@ -154,7 +154,7 @@ def plot_weights_bias_trace_comp(title, w_per_epoch, b_per_epoch, set_axes_lim=T
     ax.set_ylabel("b")
 
 
-    plt.title(f"{title}\nTrace of weights and bias in 3D space")
+    plt.title(f"{title}\nTrace of weights and bias in 2D space")
     plt.legend()
     plt.show()
 
@@ -178,12 +178,10 @@ def plot_all_lines_comp(title, w_per_epoch, b_per_epoch, X, d):
     for ((epoch, (w1)), (_, b)) in zip(w_per_epoch, b_per_epoch):
         print(f"{w1=}, {b=}")
 
-        x1 = np.arange(-5, 5)
-        y = -1 * (x1 * w1 + b)
-
+        x_value = -1 * b/w1
 
         color = rng.random(3)
-        ax.plot(x1, y, color=color, linewidth=2, label=f"epoch {epoch}")
+        ax.axvline(x_value, color=color, label=f"epoch {epoch}: x={x_value}")
 
     ax.set_xlim(-5, 5)
     ax.set_ylim(-5, 5)
