@@ -6,12 +6,13 @@ def hard_limit(v: int):
     return 0 if v < 0 else 1
 
 def train(X,d,lr=1, max_epoch=100, w_override=None, peek_inside_epoch=False):
+    rng = np.random.default_rng(666)  # fix seed
     (n_samples, n_features) = X.shape # 4 * 2
 
     if w_override:
         w = w_override
     else:
-        w = np.random.random(2)
+        w = rng.random(n_features)
 
     b = 0  # does it make sense to put b into the matrix? I don't think so
 
@@ -123,6 +124,80 @@ def plot_all_lines(title, w_per_epoch, b_per_epoch, X, d):
     plt.show()
 
 
+def plot_weights_bias_trace_comp(title, w_per_epoch, b_per_epoch, set_axes_lim=True):
+    rng = np.random.default_rng(666) # fix seed
+
+    fig = plt.figure(figsize=(6, 6))
+    ax = fig.add_subplot(111)
+
+    prev = None # handling for the 1st point
+
+    for ((epoch, (w1)), (_, b)) in zip(w_per_epoch, b_per_epoch):
+        print(f"{w1=}, {b=}")
+
+
+        if prev is not None:
+            color = rng.random(3)
+            ax.scatter(w1, b, color=color, label=f"epoch {epoch}")
+        else:
+            ax.scatter(w1, b, color='b', label=f"epoch {epoch}")
+        prev = (w1, b)
+
+    if set_axes_lim:
+        ax.set_xlim(-5, 5)
+        ax.set_ylim(-5, 5)
+
+        plt.xlim(-5, 5)
+        plt.ylim(-5, 5)
+
+    ax.set_xlabel("w")
+    ax.set_ylabel("b")
+
+
+    plt.title(f"{title}\nTrace of weights and bias in 3D space")
+    plt.legend()
+    plt.show()
+
+def plot_all_lines_comp(title, w_per_epoch, b_per_epoch, X, d):
+    rng = np.random.default_rng(666) # fix seed
+
+    fig = plt.figure(figsize=(6, 6))
+    ax = fig.add_subplot(111)
+
+    # draw the 4 points to be separated based on d
+    for i in range(2):
+        (x) = X[i]
+        y = d[i]
+        print(f"{x=}, {y=}")
+        if y == 0:
+            ax.scatter(x, y, color="r", marker="o")
+        else:
+            ax.scatter(x, y, color="r", marker="^")
+
+
+    for ((epoch, (w1)), (_, b)) in zip(w_per_epoch, b_per_epoch):
+        print(f"{w1=}, {b=}")
+
+        x1 = np.arange(-5, 5)
+        y = -1 * (x1 * w1 + b)
+
+
+        color = rng.random(3)
+        ax.plot(x1, y, color=color, linewidth=2, label=f"epoch {epoch}")
+
+    ax.set_xlim(-5, 5)
+    ax.set_ylim(-5, 5)
+
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+
+    plt.xlim(-5, 5)
+    plt.ylim(-5, 5)
+    plt.title(f"{title}\nLines in all training epochs")
+    plt.legend()
+    plt.show()
+
+
 # Press the green button in the gutter to run the script.
 if __name__ == '__main__':
     # define params --> Xw + b == d
@@ -138,6 +213,19 @@ if __name__ == '__main__':
     d_and = np.array([0, 0, 0, 1])
     d_nand = np.array([1, 1, 1, 0])
     d_or = np.array([0, 1, 1, 1])
+
+    X_comp = np.array([
+        [0],
+        [1],
+    ])
+
+    d_comp = np.array([1, 0])
+
+    title = "Q3 a) - COMP operation, lr=1"
+    (w, b, w_per_epoch, b_per_epoch, err_per_epoch) = train(X_comp, d_comp)
+    plot_weights_bias_trace_comp(title, w_per_epoch, b_per_epoch)
+    plot_all_lines_comp(title, w_per_epoch, b_per_epoch, X_comp, d_comp)
+
 
     w_hardcoded = [1.2, 1.2]
     title = "Q3 a) - AND operation, lr=1"
